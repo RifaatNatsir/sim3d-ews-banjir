@@ -275,6 +275,14 @@ function syncSecurityToggleButtons() {
     toggleBox.classList.toggle('active', anyOpen);
     toggleBox.setAttribute('aria-pressed', String(anyOpen));
     toggleBox.textContent = anyOpen ? 'Box Terbuka' : 'Box Tertutup';
+
+    const camTip = anyOpen
+        ? 'Box terbuka — tutup box untuk memotret sungai'
+        : 'Ambil snapshot sungai dari sudut ESP32-CAM';
+    camOpenBtn.disabled = anyOpen;
+    camOpenBtn.title = camTip;
+    camSnapBtn.disabled = anyOpen;
+    camSnapBtn.title = anyOpen ? camTip : 'Ambil snapshot ulang dari sudut ESP32-CAM';
 }
 
 // Dual-layer slider pointer, wheel & keyboard controls
@@ -500,8 +508,10 @@ window.__ewsSim = {
     captureRiverSnapshot: () => {
         requestManualSnapshot(state);
         diorama.updateScene(state, 0.016);
-        lastRenderedSnapSeq = state.snapshotSeq;
-        renderSnapshotPreview();
+        if (state.snapshotSeq !== lastRenderedSnapSeq) {
+            lastRenderedSnapSeq = state.snapshotSeq;
+            renderSnapshotPreview();
+        }
     },
     stepSeconds: (sec, stepSec = 0.05) => {
         const count = Math.ceil(sec / stepSec);

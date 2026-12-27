@@ -118,9 +118,11 @@ export function createSimState(initialDistanceCm = 75) {
 }
 
 function triggerSnapshot(state, reason) {
+    if (state.box1Open || state.box2Open) return false;
     state.snapshotSeq += 1;
     state.lastSnapshotReason = reason;
     state.camFlashAge = 0;
+    return true;
 }
 
 export function requestManualSnapshot(state) {
@@ -483,7 +485,6 @@ function evaluateSecurityState(state) {
         state.lastSecurityEvent = 'ALERT_TAMPER';
         state.pirCountdownMs = 0;
         if (prevStatus !== 'TAMPER_DARURAT') {
-            triggerSnapshot(state, 'TAMPER');
             state.radioAccumSec = RADIO_INTERVAL_SEC;
         }
     } else if (state.pirTriggered) {
