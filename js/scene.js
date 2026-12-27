@@ -34,10 +34,16 @@ const PAD_TOP_Y = 10.5;
 const GROUND_TOP_Y = 10.0;
 const RIVER_BED_Y = 2.2;
 const PROBE_X = -22.5;
-const PROBE_Y = 23.0;
+const ARM_Y = 15.8;
+const PROBE_Y = 14.4;
 const POLE1_X = 0.5; // Sensor Node pole
 const POLE2_X = 26.5; // Control System & Actuator pole (wide 26-unit separation!)
 const BOX_Z = 2.7; // Mounted in front of poles (+Z) so poles NEVER pass through interior!
+const BOX1_Y = 22.2;
+const BOX2_Y = 21.9;
+const SIREN_Y = 34.0;
+const STROBE_Y = 41.6;
+const ESP_NOW_Y = 22.0;
 const FLOAT_X = -15.8;
 const FLOAT_Z = 5.4;
 
@@ -66,82 +72,82 @@ function riverRightXAt(y) {
 export const CAMERA_PRESETS = {
     overview: {
         // Generous framing so left ruler (20/30/50 cm), Tiang 2 strobe dome + label, and concrete base clear the dock
-        position: [3.5, 29.0, 108.0],
-        target: [0.0, 14.5, 0],
+        position: [3.5, 32.0, 118.0],
+        target: [0.0, 17.5, 0],
     },
     jsn: {
-        position: [-19.5, 25.0, 16.0],
-        target: [PROBE_X, PROBE_Y - 0.7, 0],
+        position: [-18.0, 17.5, 18.0],
+        target: [PROBE_X + 1.5, PROBE_Y - 0.5, 0],
     },
     float: {
         position: [-14.0, 10.4, 20.5],
         target: [FLOAT_X, 7.5, FLOAT_Z],
     },
     box: {
-        position: [1.4, 18.8, 17.5],
-        target: [POLE1_X - 0.1, 17.8, BOX_Z],
+        position: [1.4, 23.2, 17.5],
+        target: [POLE1_X - 0.1, BOX1_Y + 0.1, BOX_Z],
     },
     actuator: {
-        position: [28.0, 27.0, 74.0],
-        target: [POLE2_X + 2.0, 22.8, 0.8],
+        position: [28.0, 31.0, 82.0],
+        target: [POLE2_X + 2.0, 26.5, 0.8],
     },
     security: {
-        position: [-4.4, 15.8, 22.0],
-        target: [POLE1_X - 0.3, 14.9, BOX_Z + 1.0],
+        position: [-4.6, 20.2, 23.5],
+        target: [POLE1_X - 0.3, 19.3, BOX_Z + 1.0],
     },
 };
 
 export const CALLOUT_ANCHORS = [
-    { id: 'jsn', label: 'Sensor JSN-SR04T', sub: 'Probe Waterproof', pos: [-22.5, 23.2, 0] },
+    { id: 'jsn', label: 'Sensor JSN-SR04T', sub: 'Probe Waterproof', pos: [PROBE_X, PROBE_Y + 0.4, 0] },
     { id: 'float', label: 'Float Switch', sub: 'Batas AWAS 30 cm', pos: [-15.8, 10.2, 5.4] },
     {
         id: 'box1',
         label: 'ESP32-CAM & 2× 18650',
         sub: 'Node Sensor + PCB JSN',
-        pos: [POLE1_X, 19.2, BOX_Z + 2.2],
+        pos: [POLE1_X, BOX1_Y + 1.5, BOX_Z + 2.2],
     },
     {
         id: 'cam',
         label: 'Jendela ESP32-CAM',
         sub: 'Foto Sungai (OV2640)',
-        pos: [POLE1_X - 3.15, 19.9, BOX_Z + 0.65],
+        pos: [POLE1_X - 3.15, BOX1_Y + 2.2, BOX_Z + 0.65],
     },
     {
         id: 'pir',
         label: 'Sensor PIR HC-SR501',
         sub: 'Panel-Mount (PCB di Box)',
-        pos: [POLE1_X - 1.35, 14.6, BOX_Z + 2.4],
+        pos: [POLE1_X - 1.35, BOX1_Y - 3.1, BOX_Z + 2.4],
     },
     {
         id: 'tamper',
         label: 'Tamper Switch (NC)',
         sub: 'Anti-Bongkar Box 1 & 2',
-        pos: [POLE1_X - 2.35, 20.4, BOX_Z + 1.8],
+        pos: [POLE1_X - 2.35, BOX1_Y + 2.7, BOX_Z + 1.8],
     },
     {
         id: 'buzzer',
         label: 'Buzzer Lokal',
         sub: 'Flush Port Bawah Box',
-        pos: [POLE1_X + 1.45, 13.5, BOX_Z + 0.5],
+        pos: [POLE1_X + 1.45, BOX1_Y - 4.2, BOX_Z + 0.5],
     },
     {
         id: 'espnow',
         label: 'Komunikasi ESP-NOW',
         sub: 'Nirkabel Lokal (< 10 ms)',
-        pos: [13.5, 21.0, BOX_Z],
+        pos: [13.5, ESP_NOW_Y + 3.2, BOX_Z],
     },
     {
         id: 'box2',
         label: 'Control System (ESP32)',
         sub: 'Gateway & Alarm Lokal',
-        pos: [POLE2_X, 18.4, BOX_Z + 2.2],
+        pos: [POLE2_X, BOX2_Y + 0.8, BOX_Z + 2.2],
     },
-    { id: 'siren', label: 'Sirine Dual-Horn', sub: 'Peringatan Audio', pos: [POLE2_X, 29.8, 0] },
+    { id: 'siren', label: 'Sirine Dual-Horn', sub: 'Peringatan Audio', pos: [POLE2_X, SIREN_Y + 0.6, 0] },
     {
         id: 'strobe',
         label: 'Lampu Strobo',
         sub: 'Ramah Disabilitas',
-        pos: [POLE2_X, 41.2, 0],
+        pos: [POLE2_X, STROBE_Y + 4.8, 0],
     },
     {
         id: 'power',
@@ -252,14 +258,14 @@ export function createDioramaScene(canvas) {
     scene.add(hemi);
 
     const keyLight = new THREE.DirectionalLight('#fff6ea', 2.05);
-    keyLight.position.set(-28, 64, 52);
+    keyLight.position.set(-28, 70, 52);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(2048, 2048);
     keyLight.shadow.camera.near = 10;
     keyLight.shadow.camera.far = 190;
     keyLight.shadow.camera.left = -54;
     keyLight.shadow.camera.right = 54;
-    keyLight.shadow.camera.top = 54;
+    keyLight.shadow.camera.top = 58;
     keyLight.shadow.camera.bottom = -28;
     keyLight.shadow.bias = -0.0005;
     keyLight.shadow.normalBias = 0.03;
@@ -708,39 +714,47 @@ export function createDioramaScene(canvas) {
         pole1Group.add(bolt);
     }
 
-    const pole1 = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.68, 22.8, 20), poleMat);
-    pole1.position.set(POLE1_X, PAD_TOP_Y + 11.4, 0);
+    const pole1 = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.68, 19.0, 20), poleMat);
+    pole1.position.set(POLE1_X, PAD_TOP_Y + 9.5, 0);
     pole1.castShadow = true;
     pole1.receiveShadow = true;
     pole1Group.add(pole1);
 
     const cap1 = new THREE.Mesh(new THREE.SphereGeometry(0.66, 16, 12), poleMat);
     cap1.scale.y = 0.5;
-    cap1.position.set(POLE1_X, PAD_TOP_Y + 22.8, 0);
+    cap1.position.set(POLE1_X, PAD_TOP_Y + 19.0, 0);
     pole1Group.add(cap1);
 
-    // Horizontal cantilevered arm reaching left over river
+    // Horizontal cantilevered arm mounted BELOW Box 1 reaching left over river
     const armLen = POLE1_X - PROBE_X;
-    const armY = 24.4;
-    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.42, armLen + 0.8, 16), poleMat);
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.44, armLen + 0.8, 16), poleMat);
     arm.rotation.z = Math.PI / 2;
-    arm.position.set((POLE1_X + PROBE_X) / 2, armY, 0);
+    arm.position.set((POLE1_X + PROBE_X) / 2, ARM_Y, 0);
     arm.castShadow = true;
     pole1Group.add(arm);
 
-    const armCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 1.8, 16), darkMetalMat);
-    armCollar.position.set(POLE1_X, armY, 0);
+    const armCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 1.9, 16), darkMetalMat);
+    armCollar.position.set(POLE1_X, ARM_Y, 0);
     pole1Group.add(armCollar);
 
-    // Diagonal tension guy wire/strut
+    // Lower diagonal compression strut bracing arm against Pole 1 (cleanly below Box 1)
+    const bracePoleCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.88, 0.88, 1.2, 16), darkMetalMat);
+    bracePoleCollar.position.set(POLE1_X, PAD_TOP_Y + 1.5, 0);
+    pole1Group.add(bracePoleCollar);
+
+    const braceArmClamp = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 1.1, 16), darkMetalMat);
+    braceArmClamp.rotation.z = Math.PI / 2;
+    braceArmClamp.position.set(-7.2, ARM_Y, 0);
+    pole1Group.add(braceArmClamp);
+
     pole1Group.add(
         makeWireTube(
             [
-                [POLE1_X - 0.3, 31.8, 0],
-                [PROBE_X + 0.7, armY + 0.2, 0],
+                [POLE1_X - 0.35, PAD_TOP_Y + 1.5, 0],
+                [-7.2, ARM_Y - 0.25, 0],
             ],
-            0.13,
-            chromeMat,
+            0.24,
+            poleMat,
             8
         )
     );
@@ -843,17 +857,16 @@ export function createDioramaScene(canvas) {
     }
 
     // --- Sensor Enclosure Box (Option A: upper hinged bay + fixed lower PIR/buzzer bezel) ---
-    const box1Y = 17.7;
     const box1 = createEnclosureBox(6.0, 8.2, 3.8, 'right', {
         fixedLowerH: 2.0,
         tamperYOffset: 2.65,
     });
-    box1.group.position.set(POLE1_X, box1Y, BOX_Z);
+    box1.group.position.set(POLE1_X, BOX1_Y, BOX_Z);
     pole1Group.add(box1.group);
 
     // Rain canopy roof overhanging Sensor Box
     const canopy = new THREE.Mesh(new RoundedBoxGeometry(7.2, 0.34, 5.4, 2, 0.08), poleMat);
-    canopy.position.set(POLE1_X, 22.12, BOX_Z + 0.15);
+    canopy.position.set(POLE1_X, BOX1_Y + 4.42, BOX_Z + 0.15);
     canopy.rotation.x = 0.08;
     canopy.castShadow = true;
     pole1Group.add(canopy);
@@ -1039,7 +1052,7 @@ export function createDioramaScene(canvas) {
     }
 
     // Waterproof black PG7 cable gland on Box 1 outer left wall (aligned to exact Y & Z of JST plug!)
-    const jstWorld = [POLE1_X - 0.55 - 0.32, box1Y - 0.55 + 1.04, BOX_Z - 1.26 + 0.19]; // [-0.37, 18.19, 1.63]
+    const jstWorld = [POLE1_X - 0.55 - 0.32, BOX1_Y - 0.55 + 1.04, BOX_Z - 1.26 + 0.19]; // [-0.37, 22.69, 1.63]
     const glandWallX = POLE1_X - 3.0; // -2.50 outer left wall
     const glandGroup = new THREE.Group();
     glandGroup.position.set(glandWallX, jstWorld[1], jstWorld[2]);
@@ -1058,17 +1071,17 @@ export function createDioramaScene(canvas) {
     glandGroup.add(glandInnerNut);
     pole1Group.add(glandGroup);
 
-    // Black waterproof JSN-SR04T cable: routed wide OUTSIDE canopy & left wall -> PG7 gland -> JST plug!
+    // Black waterproof JSN-SR04T cable: along lower arm -> drip loop below Box 1 -> PG7 gland -> JST plug!
     pole1Group.add(
         makeWireTube(
             [
                 [PROBE_X + 1.05, PROBE_Y + 0.4, 0.18],
-                [PROBE_X + 3.2, PROBE_Y + 0.85, 0.32],
-                [-12.0, armY - 0.58, 0.35],
-                [-5.6, armY - 0.58, 0.5],
-                [-4.1, 22.9, 1.15],
-                [-4.05, 19.8, 1.48],
-                [-3.6, jstWorld[1] + 0.22, jstWorld[2]],
+                [PROBE_X + 3.2, ARM_Y - 0.52, 0.26],
+                [-13.0, ARM_Y - 0.52, 0.32],
+                [-6.2, ARM_Y - 0.52, 0.48],
+                [-4.05, ARM_Y - 0.85, 1.15],
+                [-3.95, 18.4, 1.56],
+                [-3.65, jstWorld[1] - 0.25, jstWorld[2]],
                 [glandWallX - 0.38, jstWorld[1], jstWorld[2]],
                 [glandWallX + 0.32, jstWorld[1], jstWorld[2]],
                 jstWorld,
@@ -1169,9 +1182,9 @@ export function createDioramaScene(canvas) {
         side: THREE.DoubleSide,
         depthWrite: false,
     });
-    const pirCone = new THREE.Mesh(new THREE.ConeGeometry(4.4, 10.2, 24, 1, true), pirConeMat);
-    pirCone.position.set(0, -1.0, 5.4);
-    pirCone.rotation.x = -Math.PI / 2 + 0.18;
+    const pirCone = new THREE.Mesh(new THREE.ConeGeometry(4.6, 12.2, 24, 1, true), pirConeMat);
+    pirCone.position.set(0, -2.0, 5.9);
+    pirCone.rotation.x = -Math.PI / 2 + 0.34;
     pirMount.add(pirCone);
 
     // --- Option A: Local Piezo Buzzer INSIDE Box 1 + Flush Downward Acoustic Port ---
@@ -1380,8 +1393,9 @@ export function createDioramaScene(canvas) {
                 [-9.4, PAD_TOP_Y + 0.2, 3.6],
                 [-5.0, PAD_TOP_Y + 0.16, 2.9],
                 [-1.4, PAD_TOP_Y + 0.26, BOX_Z + 0.1],
-                [-0.4, 12.6, BOX_Z - 0.2],
-                [-0.35, 14.1, BOX_Z - 0.4],
+                [-0.5, 13.8, BOX_Z - 0.25],
+                [-0.38, 16.5, BOX_Z - 0.35],
+                [-0.35, BOX1_Y - 3.9, BOX_Z - 0.4],
             ],
             0.13,
             yellowCableMat,
@@ -1411,15 +1425,15 @@ export function createDioramaScene(canvas) {
         pole2Group.add(bolt);
     }
 
-    const pole2 = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.74, 26.2, 20), poleMat);
-    pole2.position.set(POLE2_X, PAD_TOP_Y + 13.1, 0);
+    const pole2 = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.74, 31.5, 20), poleMat);
+    pole2.position.set(POLE2_X, PAD_TOP_Y + 15.75, 0);
     pole2.castShadow = true;
     pole2.receiveShadow = true;
     pole2Group.add(pole2);
 
     // Control System Box (mounted in front of Tiang 2 at Z = BOX_Z — 100% unobstructed!)
     const box2 = createEnclosureBox(6.0, 7.6, 3.8, 'left');
-    box2.group.position.set(POLE2_X, 17.6, BOX_Z);
+    box2.group.position.set(POLE2_X, BOX2_Y, BOX_Z);
     pole2Group.add(box2.group);
 
     // ESP32 DevKit inside Box 2 (100% visible!)
@@ -1443,9 +1457,9 @@ export function createDioramaScene(canvas) {
     gwLed.position.set(-0.7, -1.6, -1.04);
     box2.group.add(gwLed);
 
-    // Sirine Dual-Horn at Y = 29.2
+    // Sirine Dual-Horn at SIREN_Y
     const sirenGroup = new THREE.Group();
-    sirenGroup.position.set(POLE2_X, 29.2, 0);
+    sirenGroup.position.set(POLE2_X, SIREN_Y, 0);
     pole2Group.add(sirenGroup);
 
     const hornCollar = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 1.9, 18), poleMat);
@@ -1491,7 +1505,7 @@ export function createDioramaScene(canvas) {
 
     // Lampu Strobo (Ramah Disabilitas) at top of Tiang 2
     const strobeGroup = new THREE.Group();
-    strobeGroup.position.set(POLE2_X, 36.4, 0);
+    strobeGroup.position.set(POLE2_X, STROBE_Y, 0);
     pole2Group.add(strobeGroup);
 
     const strobeBase = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.55, 1.25, 24), darkMetalMat);
@@ -1586,8 +1600,9 @@ export function createDioramaScene(canvas) {
             [
                 [30.5, PAD_TOP_Y + 0.42, -0.35],
                 [28.6, PAD_TOP_Y + 0.35, 0.9],
-                [27.2, 12.2, BOX_Z - 0.15],
-                [27.0, 14.0, BOX_Z - 0.35],
+                [27.3, 13.6, BOX_Z - 0.15],
+                [27.05, 16.4, BOX_Z - 0.3],
+                [27.0, BOX2_Y - 3.6, BOX_Z - 0.35],
             ],
             0.13,
             blackCableMat,
@@ -1599,7 +1614,7 @@ export function createDioramaScene(canvas) {
     // 5. KOMUNIKASI ESP-NOW ARCS & PACKET PULSES (wide gap X=5..22)
     // =========================================================================
     const espNowGroup = new THREE.Group();
-    espNowGroup.position.set(13.5, 17.8, BOX_Z - 0.5);
+    espNowGroup.position.set(13.5, ESP_NOW_Y, BOX_Z - 0.5);
     scene.add(espNowGroup);
 
     const arcMeshes = [];
@@ -1637,7 +1652,7 @@ export function createDioramaScene(canvas) {
     }
 
     const linkCutGroup = new THREE.Group();
-    linkCutGroup.position.set(13.5, 17.8, BOX_Z);
+    linkCutGroup.position.set(13.5, ESP_NOW_Y, BOX_Z);
     const cutMat = new THREE.MeshBasicMaterial({ color: '#dc2626' });
     const bar1 = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.52, 0.2), cutMat);
     bar1.rotation.z = Math.PI / 4;
@@ -1808,7 +1823,7 @@ export function createDioramaScene(canvas) {
         if (state.localBuzzerActive) {
             for (const bw of buzzerWaves) {
                 const u = (wallClock * 3.0 + bw.phase) % 1;
-                bw.mesh.position.y = -0.35 - u * 2.1;
+                bw.mesh.position.y = -0.78 - u * 2.4;
                 const s = 0.55 + u * 2.1;
                 bw.mesh.scale.set(s, s, 1);
                 bw.mesh.material.opacity = (1 - u) * 0.85;
@@ -1843,7 +1858,7 @@ export function createDioramaScene(canvas) {
                     : 0;
             intruderGroup.position.set(ix, PAD_TOP_Y + bob, iz);
             intruderGroup.rotation.y = Math.atan2(POLE1_X - ix, BOX_Z - iz);
-            const reach = state.intruderMode === 'tamper' && p > 0.72 ? -1.3 : 0.1;
+            const reach = state.intruderMode === 'tamper' && p > 0.72 ? -1.95 : 0.1;
             rightArmPivot.rotation.x += (reach - rightArmPivot.rotation.x) * Math.min(1, dtSec * 8);
         } else {
             intruderGroup.visible = false;
@@ -1922,7 +1937,7 @@ export function createDioramaScene(canvas) {
             const dotColor = isSecAlert ? '#c026d3' : '#ea580c';
             for (let i = 0; i < packetDots.length; i++) {
                 const u = (wallClock * dotSpeed + i / packetDots.length) % 1;
-                packetDots[i].position.set(4.8 + u * 17.4, 17.8 + Math.sin(u * Math.PI) * 2.4, BOX_Z + 0.2);
+                packetDots[i].position.set(4.8 + u * 17.4, ESP_NOW_Y + Math.sin(u * Math.PI) * 2.4, BOX_Z + 0.2);
                 packetDots[i].visible = true;
                 packetDots[i].material.color.set(dotColor);
                 packetDots[i].scale.setScalar((isSecAlert ? 1.05 : 0.85) + Math.sin(u * Math.PI) * 0.45);
@@ -1995,8 +2010,8 @@ export function createDioramaScene(canvas) {
     const SNAP_W = 320;
     const SNAP_H = 240;
     const ov2640Camera = new THREE.PerspectiveCamera(66, SNAP_W / SNAP_H, 0.3, 180);
-    ov2640Camera.position.set(POLE1_X - 3.38, box1Y + 2.2, BOX_Z + 0.65); // (-2.88, 19.9, 3.35)
-    ov2640Camera.lookAt(-20.8, 7.4, 2.4);
+    ov2640Camera.position.set(POLE1_X - 3.38, BOX1_Y + 2.2, BOX_Z + 0.65); // (-2.88, 24.4, 3.35)
+    ov2640Camera.lookAt(-20.5, 9.2, 1.5);
     const snapTarget = new THREE.WebGLRenderTarget(SNAP_W, SNAP_H, {
         minFilter: THREE.LinearFilter,
         magFilter: THREE.LinearFilter,
