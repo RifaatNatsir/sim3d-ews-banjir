@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>EWS Banjir — Simulasi 3D</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230284c7' stroke-width='2.2'%3E%3Cpath stroke-linecap='round' d='M3 9c2.5-2 5-2 7.5 0s5 2 7.5 0 3.5-1 3 0'/%3E%3Cpath stroke-linecap='round' d='M3 15c2.5-2 5-2 7.5 0s5 2 7.5 0 3.5-1 3 0'/%3E%3C/svg%3E"
+    />
+    <link rel="preload" href="./fonts/plus-jakarta-sans.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="preload" href="./fonts/jetbrains-mono.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas id="scene" aria-label="Simulasi 3D EWS Banjir Multi-Sensor"></canvas>
+
+    <!-- Overlay label callout opsional (sesuai anotasi Gambar 1) -->
+    <div id="callouts" class="callouts" hidden aria-hidden="true"></div>
+
+    <!-- Judul HUD minimal kiri atas -->
+    <header class="hud-title" aria-label="Judul simulasi">
+      <h1>EWS Banjir · Simulasi 3D</h1>
+      <p>JSN-SR04T · Float Switch · ESP-NOW · Alarm Lokal</p>
+    </header>
+
+    <!-- Widget snapshot ESP32-CAM (Opsi 2 jendela kiri Box 1 mengarah ke sungai) -->
+    <aside id="camWidget" class="cam-widget" aria-label="Preview foto sungai ESP32-CAM">
+      <button id="camOpenBtn" type="button" class="cam-open-btn" title="Ambil snapshot sungai dari sudut ESP32-CAM">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path stroke-linejoin="round" d="M4 8h3l2-2h6l2 2h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z" />
+          <circle cx="12" cy="14" r="3.5" />
+        </svg>
+        <span>Foto Sungai</span>
+      </button>
+      <div id="camCard" class="cam-card" hidden>
+        <div class="cam-card-head">
+          <span class="cam-card-title">ESP32-CAM · Sungai</span>
+          <span id="camReasonBadge" class="cam-reason">MANUAL</span>
+          <button id="camCloseBtn" type="button" class="cam-close-btn" aria-label="Tutup preview foto">×</button>
+        </div>
+        <div class="cam-frame">
+          <canvas id="camCanvas" width="320" height="240" aria-label="Hasil foto sungai dari sudut kamera ESP32-CAM"></canvas>
+          <div id="camShutter" class="cam-shutter" aria-hidden="true"></div>
+        </div>
+        <div class="cam-card-foot">
+          <span id="camMeta" class="cam-meta">Siap memotret</span>
+          <button id="camSnapBtn" type="button" class="cam-snap-btn">Jepret Lagi</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Overlay loading + pesan fallback file:// / CDN -->
+    <div id="loader" class="loader" role="alert" aria-live="polite">
+      <div class="loader-card">
+        <div class="spinner" aria-hidden="true"></div>
+        <p id="loaderText">Memuat scene 3D…</p>
+        <p id="loaderHint" class="loader-hint" hidden>
+          Pastikan koneksi internet aktif (Three.js dimuat dari CDN jsDelivr) dan jalankan lewat
+          server HTTP lokal, misalnya <code>python3 -m http.server 8080 -d sim</code>.
+        </p>
+      </div>
+    </div>
+
+    <!-- Floating Light-Glass Control Dock -->
+    <section class="dock" aria-label="Kontrol simulasi EWS Banjir">
+      <!-- Grup 1: Jarak Sensor & Level Air -->
+      <div class="dock-group dock-water">
+        <div class="group-head">
+          <span class="group-label">Jarak Sensor ke Air</span>
+          <div class="readout-pair">
+            <strong id="distReadout" class="mono-val">75.0 cm</strong>
+            <span id="distMeta" class="meta-sub">Target 75 cm</span>
+          </div>
+        </div>
+        <div class="slider-row">
+          <button id="stepDown" type="button" class="step-btn" title="Naikkan air (−5 cm)" aria-label="Kurangi jarak 5 cm">−5</button>
+          <div
+            id="vslider"
+            class="dual-slider"
+            role="slider"
+            tabindex="0"
+            aria-label="Target jarak sensor ke permukaan air dalam cm"
+            aria-valuemin="15"
+            aria-valuemax="90"
+            aria-valuenow="75"
+          >
+            <div class="slider-track">
+              <div class="zone-blind" title="Blind zone <= 20 cm"></div>
+              <div class="zone-awas" title="AWAS <= 30 cm"></div>
+              <div class="zone-siaga" title="SIAGA 31-50 cm"></div>
+              <div id="sliderActual" class="slider-actual"></div>
+            </div>
+            <div id="sliderThumb" class="slider-thumb">
+              <span id="sliderTooltip" class="slider-tooltip">75 cm</span>
+            </div>
+          </div>
+          <button id="stepUp" type="button" class="step-btn" title="Turunkan air (+5 cm)" aria-label="Tambah jarak 5 cm">+5</button>
+        </div>
+        <div class="snap-row" role="group" aria-label="Preset jarak air">
+          <button type="button" class="snap-btn" data-dist="80">80 Normal</button>
+          <button type="button" class="snap-btn" data-dist="45">45 Siaga</button>
+          <button type="button" class="snap-btn" data-dist="25">25 Awas</button>
+          <button type="button" class="snap-btn" data-dist="18">18 Blind</button>
+        </div>
+      </div>
+
+      <div class="dock-divider" aria-hidden="true"></div>
+
+      <!-- Grup 2: Skenario & Tampilan -->
+      <div class="dock-group dock-scenarios">
+        <span class="group-label">Skenario EWS</span>
+        <div class="btn-grid btn-grid-3">
+          <button type="button" class="chip-btn active" data-scenario="normal">Normal</button>
+          <button type="button" class="chip-btn" data-scenario="flood">Banjir AWAS</button>
+          <button type="button" class="chip-btn" data-scenario="anomaly">Anomali Sampah</button>
+          <button type="button" class="chip-btn" data-scenario="espnow_lost">Putus ESP-NOW</button>
+          <button type="button" class="chip-btn" data-scenario="pir">Uji PIR</button>
+          <button type="button" class="chip-btn" data-scenario="tamper">Bongkar Box</button>
+        </div>
+        <div class="toggle-row">
+          <button id="toggleMaint" type="button" class="mini-toggle active" aria-pressed="true" title="Mode Perawatan (buka box tanpa alarm tamper)">Perawatan</button>
+          <button id="toggleBox" type="button" class="mini-toggle active" aria-pressed="true">Box Terbuka</button>
+          <button id="toggleLabels" type="button" class="mini-toggle" aria-pressed="false">Label</button>
+          <button id="toggleSpeed" type="button" class="mini-toggle" aria-pressed="false" title="Ubah kecepatan timer simulasi">1×</button>
+        </div>
+      </div>
+
+      <div class="dock-divider" aria-hidden="true"></div>
+
+      <!-- Grup 3: Status Validasi EWS Live -->
+      <div class="dock-group dock-status">
+        <div class="status-top">
+          <span id="statusBadge" class="status-badge is-normal" role="status">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="statusText">NORMAL</span>
+          </span>
+          <button id="toggleAudio" type="button" class="audio-btn" aria-pressed="false" title="Aktifkan / bisukan suara sirine">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linejoin="round" d="M11 5 6 9H3v6h3l5 4V5Z" />
+              <path id="audioWave" stroke-linecap="round" d="M16 9a5 5 0 0 1 0 6M19 6a9 9 0 0 1 0 12" />
+              <path id="audioMute" stroke-linecap="round" d="m16 9 6 6m0-6-6 6" />
+            </svg>
+            <span id="audioText">Suara</span>
+          </button>
+        </div>
+        <div class="telemetry-pills">
+          <span id="pillFloat" class="tel-pill">Float: <strong>KERING</strong></span>
+          <span id="pillRadio" class="tel-pill is-ok">ESP-NOW: <strong>OK</strong></span>
+          <span id="pillAlarm" class="tel-pill">Sirine: <strong>OFF</strong></span>
+          <span id="pillPir" class="tel-pill">PIR: <strong>AMAN</strong></span>
+          <span id="pillTamper" class="tel-pill is-warn">Tamper: <strong>RAWAT</strong></span>
+          <span id="pillBuzzer" class="tel-pill">Buzzer: <strong>OFF</strong></span>
+        </div>
+        <div id="secBanner" class="sec-banner" hidden>
+          <span id="secBannerText">Keamanan</span>
+          <button id="resetSecBtn" type="button" class="sec-reset-btn">Reset</button>
+        </div>
+        <p id="statusHint" class="status-hint">Air aman di atas jarak 50 cm dari sensor &amp; Float Switch kering.</p>
+      </div>
+
+      <div class="dock-divider" aria-hidden="true"></div>
+
+      <!-- Grup 4: Preset Kamera -->
+      <div class="dock-group dock-cam">
+        <div class="group-head">
+          <span class="group-label">Kamera</span>
+          <button id="resetCam" type="button" class="cam-btn cam-reset">Reset</button>
+        </div>
+        <div class="cam-grid">
+          <button type="button" class="cam-btn active" data-cam="overview">Overview</button>
+          <button type="button" class="cam-btn" data-cam="jsn">JSN-SR04T</button>
+          <button type="button" class="cam-btn" data-cam="float">Float</button>
+          <button type="button" class="cam-btn" data-cam="box">Isi Box</button>
+          <button type="button" class="cam-btn" data-cam="security">Keamanan</button>
+          <button type="button" class="cam-btn" data-cam="actuator">Aktuator</button>
+        </div>
+      </div>
+    </section>
+
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>
