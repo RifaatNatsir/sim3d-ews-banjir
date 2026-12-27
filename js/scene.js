@@ -1272,7 +1272,7 @@ export function createDioramaScene(canvas) {
     rightArmPivot.add(rightArm);
     intruderGroup.add(rightArmPivot);
 
-    intruderGroup.scale.setScalar(1.15);
+    intruderGroup.scale.setScalar(1.85);
     intruderGroup.position.set(8.5, PAD_TOP_Y, 11.2);
     intruderGroup.visible = false;
     scene.add(intruderGroup);
@@ -1852,7 +1852,7 @@ export function createDioramaScene(canvas) {
             intruderGroup.visible = true;
             const p = state.intruderProgress;
             const targetX = state.intruderMode === 'tamper' ? POLE1_X - 1.2 : POLE1_X + 0.9;
-            const targetZ = state.intruderMode === 'tamper' ? BOX_Z + 4.4 : BOX_Z + 6.4;
+            const targetZ = state.intruderMode === 'tamper' ? BOX_Z + 5.6 : BOX_Z + 7.4;
             const startX = 9.0;
             const startZ = 11.4;
             const ix = startX + (targetX - startX) * p;
@@ -1863,7 +1863,7 @@ export function createDioramaScene(canvas) {
                     : 0;
             intruderGroup.position.set(ix, PAD_TOP_Y + bob, iz);
             intruderGroup.rotation.y = Math.atan2(POLE1_X - ix, BOX_Z - iz);
-            const reach = state.intruderMode === 'tamper' && p > 0.72 ? -2.25 : 0.1;
+            const reach = state.intruderMode === 'tamper' && p > 0.72 ? -1.75 : 0.1;
             rightArmPivot.rotation.x += (reach - rightArmPivot.rotation.x) * Math.min(1, dtSec * 8);
         } else {
             intruderGroup.visible = false;
